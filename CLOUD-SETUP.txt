@@ -1,0 +1,7 @@
+ORBIT v0.7 — Combined Research
+
+Extract and publish the website files, then hard refresh. No additional SQL or Edge Function deployment is required: the existing live version 7 supports cache-only and fresh requests. The frontend makes one of each in parallel for eligible public questions with online research enabled. It combines source excerpts and local knowledge, preserving source links. It is not an LLM or independent fact checker.
+
+The backend retains its 30/day research cap. A fresh request is attempted even if stored knowledge exists. If the cap is reached or web research fails, ORBIT displays available local and shared knowledge with a status note. Keep Tavily paid usage disabled if you want to avoid charges. Private messages and explicit ORBIT code questions are not sent to research.
+
+Storage of third-party excerpts is subject to provider terms and source licenses. This release does not change the backend storage policy. Tests use simulated network responses; live end-to-end performance is unverified.

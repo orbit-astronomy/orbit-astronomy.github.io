@@ -1,0 +1,16 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const dummy=()=>({append(){},querySelector:()=>dummy(),querySelectorAll:()=>[],addEventListener(){},setAttribute(){},focus(){},dataset:{},hidden:true});
+function engine(page='index'){const c={document:{body:{...dummy(),dataset:{world:page}},createElement:dummy},location:{pathname:page+'.html'},console};c.window=c;vm.createContext(c);for(const f of ['worlds.js','sky-data.js','chat-code.js','tutor.js','chatbot.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c);return c;}
+const c=engine(),a=c.ORBITAssistant.answer;
+for(const [q,r] of [['hi',/Hello/],['Tell me about Mars',/Mars/],['How hot is it?',/temperature/i],['Compare Mars and Earth by gravity',/Earth[\s\S]*Mars|Mars[\s\S]*Earth/],['Explain the weight calculator code',/Scales Earth weight/],['show lines 173-175',/173:/],['next lines',/176:/],['Explain function fillWeightCalculator',/lines 173–189/],['Explain variable missionForm in mission-form.js',/Textual references/],['Explain index.html dependencies',/tutor.js/],['Explain chatbot.css lines 1-1',/CSS|sets/],['Explain this code: const x = 3;',/Declares x/],['What is a black hole?',/event horizon/],['What is a light-year?',/distance, not time/],['Give me a fact about Saturn',/Saturn/],['another',/Saturn/]]){const out=a(q);console.log(q,'=>',out.slice(0,90));assert.match(out,r);}
+assert.match(engine('venus').ORBITAssistant.answer('fun fact'),/Venus/);assert.match(engine('venus').ORBITAssistant.answer('Explain this page code'),/venus.html/);console.log('PASS 18 checks');
+const socialEngine=engine(), chat=socialEngine.ORBITAssistant.answer;
+chat('Random space fact');
+for(const q of ['That’s cool!','That is really interesting','Wow, thats amazing!','I didn’t know that','Oh, I get it now','Thank you so much','How are you?','No thanks','I’m confused']){const out=chat(q);assert.doesNotMatch(out,/not sure I understood/);assert.match(out,/Glad|Great|welcome|ready|No problem|No worries/);}
+chat('Tell me about Mars');chat('That’s cool!');assert.match(chat('How hot is it?'),/Mars.*temperature/i);
+chat('Explain the weight calculator code');chat('That makes sense');assert.match(chat('next lines'),/explorer.js/);
+assert.match(chat('How hot is Venus?'),/Venus.*temperature/i);
+console.log('PASS 12 additional social and context checks');
+const b=engine().ORBITAssistant.answer;
+function check(q,r){const out=b(q);console.log(q,'=>',out.slice(0,90));assert.match(out,r);}
+check('How hot is it?',/Which world/);check('Mars',/Mars.*temperature/i);check('and Venus?',/Venus.*temperature/i);check('No, I meant Mercury',/Mercury.*temperature/i);check('Wow, how many moons does it have?',/Mercury.*Moons/i);check('what about Earth?',/Earth.*Moons/i);check('That’s cool!',/Glad/);check('yup',/Earth/);check('repeat',/Earth/);check('Explain the weight calculator code',/173–189/);check('pls break it down',/plain language/);check('cool',/Glad/);check('yes',/explorer.js/);check('Tell me about Mars',/Mars/);check('how hot is it?',/Mars.*temperature/i);check('what is a black hole?',/event horizon/);check('make it simpler',/event horizon/);check('clear conversation',/reset/);check('compare planets',/Which two/);check('Earth',/Which two/);check('Mars',/Earth[\s\S]*Mars|Mars[\s\S]*Earth/);console.log('PASS 21 dialogue checks');

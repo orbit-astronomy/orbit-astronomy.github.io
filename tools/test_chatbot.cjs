@@ -1,0 +1,5 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const dummy=()=>({append(){},querySelector:()=>dummy(),querySelectorAll:()=>[],addEventListener(){},setAttribute(){},focus(){},dataset:{},hidden:true});
+function engine(page='index'){const ctx={document:{body:{...dummy(),dataset:{world:page}},createElement:dummy},location:{pathname:page+'.html'},console};ctx.window=ctx;vm.createContext(ctx);for(const f of ['worlds.js','sky-data.js','chat-code.js','chatbot.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);return ctx.ORBITAssistant.answer;}
+const a=engine();for(const [q,r] of [['hi',/Hello/],['Call me Sam',/Sam/],['what is my name?',/Sam/],['Tell me about Mars',/Mars/],['How hot is it?',/temperature/i],['How many moons does it have?',/Moons/i],['Compare Mars and Earth by gravity',/Earth[\s\S]*Mars|Mars[\s\S]*Earth/],['Explain the weight calculator code',/Actual source excerpt/],['make it simpler',/gravity/i],['show lines 173-175',/173:/],['Give me a fact about Saturn',/Saturn/],['another',/Saturn/]]){const out=a(q);console.log(q,'=>',out.slice(0,100));assert.match(out,r);}
+assert.match(engine('venus')('fun fact'),/Venus/); console.log('PASS');
